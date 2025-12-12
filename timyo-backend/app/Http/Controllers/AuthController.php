@@ -26,15 +26,35 @@ class AuthController extends Controller
 }
 
 
+// public function login(Request $request)
+// {
+//     if (!Auth::attempt($request->only('email','password'))) {
+//         return response()->json(['message' => 'Invalid credentials'], 401);
+//     }
+
+//     $request->session()->regenerate();
+
+//     return response()->json(['message' => 'Login successful']);
+// }
 public function login(Request $request)
 {
-    if (!Auth::attempt($request->only('email','password'))) {
-        return response()->json(['message' => 'Invalid credentials'], 401);
+    $request->validate([
+        'email' => 'required|email',
+        'password' => 'required'
+    ]);
+
+    if (!Auth::attempt($request->only('email', 'password'))) {
+        return response()->json(['message' => 'Identifiants invalides'], 401);
     }
 
     $request->session()->regenerate();
 
-    return response()->json(['message' => 'Login successful']);
+    $user = Auth::user(); 
+
+    return response()->json([
+        'message' => 'Connexion réussie',
+        'user' => $user
+    ]);
 }
 
 

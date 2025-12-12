@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Http\Request;
@@ -20,9 +21,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-Route::get('/sanctum/csrf-cookie', function () {
-    return response()->json(['message' => 'CSRF cookie set']);
-});
+
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -36,3 +35,10 @@ Route::middleware(['auth:sanctum', 'isUser'])->group(function () {
     Route::delete('/appointments/{id}', [AppointmentController::class, 'destroy']);
 });
 
+
+Route::middleware(['auth:sanctum', 'isAdmin'])->group(function () {
+
+    Route::get('/admin/appointments', [AdminController::class, 'appointments']);
+    Route::patch('/admin/appointments/{id}/status', [AdminController::class, 'updateStatus']);
+    Route::get('/admin/users', [AdminController::class, 'users']);
+});
